@@ -3,7 +3,7 @@
   const grid = document.getElementById('grid');
   const cards = Array.from(grid.children);
   const q = document.getElementById('q');
-  const keys = ['obdobie', 'dekor', 'tvar', 'vyrobca', 'kategoria'];
+  const keys = ['era', 'obdobie', 'dekor', 'tvar', 'vyrobca', 'kategoria'];
   const sel = Object.fromEntries(keys.map(k => [k, document.getElementById('f-' + k)]));
   const tagbar = document.getElementById('tagbar');
   const empty = document.querySelector('.empty');
@@ -14,6 +14,7 @@
 
   // fill selects with values present in the data, with counts
   for (const k of keys) {
+    if (k === 'era') continue;
     const counts = {};
     data.forEach(p => { if (p[k]) counts[p[k]] = (counts[p[k]] || 0) + 1; });
     Object.keys(counts).sort((a, b) => a.localeCompare(b, 'sk')).forEach(v => {

@@ -13,8 +13,8 @@ Hrnčiari pracovali v Modre už v stredoveku; hrnčiarsky cech tu mal stanovy od
 | 1883 | mesto zakladá Keramicko-priemyselné učilište, vedie ho moravský džbankár Jozef Mička |
 | 1888 | dielňu preberá Mička ako súkromný podnik; po jeho smrti (1908) výroba upadá |
 | 1912 | záchrana dielne účastinnou spoločnosťou (S. Zoch, D. a V. Jurkovič); ochranná známka je znak mesta Modry |
-| 1921 | názov Slovenská keramika, účastinná spoločnosť (SKM) |
 | 1919–1938 | Heřman Landsfeld vedie maliareň, zbiera a kodifikuje staré habánske a ľudové vzory |
+| 1921 | názov Slovenská keramika, účastinná spoločnosť (SKM) |
 | 1925–1931 | ocenenia na výstavách v Paríži, Philadelphii, Barcelone, Liège a Bari |
 | 1927 | Irmfried Liebscher zostavuje karmínovú červeň zo zlata, vzniká „holíčsky“ dekor |
 | 1952 | vzniká družstvo Slovenská ľudová majolika (SĽM) |

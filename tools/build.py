@@ -13,6 +13,10 @@ import shutil
 from html import escape
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ornament import plate, TULIP_MARK, DECOR_SCHEME  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE_TITLE = "Modranská majolika"
 SITE_SUB = "rodinná zbierka"
@@ -53,61 +57,117 @@ def qs(key, val):
     return f"?{key}={quote(str(val))}"
 
 
-MOTIF = """<svg class="motif" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round">
-<path d="M32 58V30" stroke="#4c7a3a" stroke-width="2.4"/>
-<path d="M32 46c-8-1-13-6-14-12 6 0 12 4 14 12zM32 42c8-1 13-6 14-12-6 0-12 4-14 12z" fill="#4c7a3a"/>
-<path d="M32 30c-9 0-14-8-12-18 5 3 8 7 9 11 0-6 1-12 3-17 2 5 3 11 3 17 1-4 4-8 9-11 2 10-3 18-12 18z" fill="#24408e"/>
-<path d="M32 26c-3-2-4-6-3-10M32 26c3-2 4-6 3-10" stroke="#d49a2a" stroke-width="1.6"/>
-<circle cx="32" cy="10" r="2" fill="#b0263f"/></g></svg>"""
+ERAS = [
+    # key, name, years, period codes, plate scheme
+    ("habanske", "Habánske korene", "16. – 19. storočie", ("P0", "P1"), "habansky"),
+    ("micka", "Mičkova dielňa", "1883 – 1911", ("P2",), "vlnka"),
+    ("skm", "Slovenská keramika", "1912 – 1951", ("P3",), "holicsky"),
+    ("slm", "Slovenská ľudová majolika", "1952 – 2015", ("P4", "P5"), "pestry"),
+    ("sucasnost", "Súčasnosť", "od 2016", ("P6",), "modry"),
+]
+DECORS = [("pestrý", "Pestrý"), ("habánsky", "Habánsky"), ("zelený", "Zelený"), ("modrý", "Modrý")]
+RANK = {"A": 0, "B": 1, "C": 2, "D": 3}
 
 
-def page(title, body, rel, active="", desc=""):
-    nav = [("", "Úvod"), ("zbierka/", "Zbierka"), ("o-majolike/", "O modranskej majolike"), ("o-zbierke/", "O zbierke")]
+def era_of(p):
+    code = str(p.get("B1") or "").split(" ")[0]
+    for key, _n, _y, codes, _s in ERAS:
+        if any(code.startswith(c) for c in codes):
+            return key
+    return ""
+
+
+def scheme_of(p):
+    return DECOR_SCHEME.get(str(p.get("F1") or ""), "pestry")
+
+
+def ranked(pieces):
+    return sorted(pieces, key=lambda p: (not p.get("photos"), RANK.get(p.get("J7"), 4), p["A1"]))
+
+
+def photo_for(p, prefer=("04", "01")):
+    """Pick the best photo of a piece: e.g. the top view for round frames."""
+    phs = p.get("photos") or []
+    for shot in prefer:
+        for ph in phs:
+            if f"_{shot}" in ph["src"].rsplit("/", 1)[-1]:
+                return ph
+    return phs[0] if phs else None
+
+
+def img(ph, rel, alt, cls="", size="thumb", lazy=True):
+    return (f'<img src="{rel}{e(ph[size])}" alt="{e(alt)}"{f' class="{cls}"' if cls else ""}'
+            f'{" loading=\"lazy\"" if lazy else ""} width="{ph["w"]}" height="{ph["h"]}">')
+
+
+def page(title, body, rel, active="", desc="", head_band=None):
+    nav = [("zbierka/", "Zbierka"), ("o-majolike/", "O majolike"), ("o-zbierke/", "O zbierke")]
     links = "".join(
-        f'<a href="{rel}{href}"{" aria-current=\"page\"" if href == active else ""}>{e(lbl)}</a>' for href, lbl in nav
+        f'<a href="{rel}{href}" class="nav-link{" is-active" if href == active else ""}"'
+        f'{" aria-current=\"page\"" if href == active else ""}>{e(lbl)}</a>' for href, lbl in nav
     )
+    flinks = "".join(f'<a href="{rel}{href}" class="footer-link">{e(lbl)}</a>' for href, lbl in [("", "Úvod")] + nav)
     full_title = f"{title} · {SITE_TITLE}" if title else f"{SITE_TITLE} · {SITE_SUB}"
+    band = ""
+    if head_band:
+        h1, sub = head_band
+        band = (f'<section class="page-head"><div class="container"><h1 class="page-title">{e(h1)}</h1>'
+                f'{f"<p class=\"page-sub\">{sub}</p>" if sub else ""}</div></section>')
     return f"""<!DOCTYPE html>
 <html lang="sk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full_title)}</title>
-<meta name="description" content="{e(desc or 'Rodinná zbierka modranskej majoliky: katalóg kusov s fotografiami, datovaním, značkami a príbehmi.')}">
+<meta name="description" content="{e(desc or 'Súkromná zbierka modranskej majoliky: katalóg kusov s fotografiami, datovaním, značkami a príbehmi.')}">
 <link rel="icon" href="{rel}static/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{rel}static/fonts/tinos-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{rel}static/fonts.css">
 <link rel="stylesheet" href="{rel}static/style.css">
 </head>
 <body>
-<header class="site">
-  <a class="brand" href="{rel}">{MOTIF}<span><strong>{SITE_TITLE}</strong><small>{SITE_SUB}</small></span></a>
-  <nav>{links}</nav>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="{rel}" class="brand" aria-label="{SITE_TITLE}, úvod">{TULIP_MARK}<span class="brand-wordmark">{SITE_TITLE}</span></a>
+    <nav class="site-nav" aria-label="Hlavná navigácia">{links}</nav>
+  </div>
 </header>
-<main>
+<main id="top">
+{band}
 {body}
 </main>
-<footer class="site">
-  <div class="band" aria-hidden="true"></div>
-  <p>{SITE_TITLE} · {SITE_SUB}. Fotografie a texty sú súčasťou súkromnej zbierky; prosíme, nepoužívajte ich bez súhlasu.</p>
+<footer class="site-footer glaze-band">
+  <div class="vlnka-band" aria-hidden="true">
+    <svg class="vlnka-svg" viewBox="0 0 1440 76" preserveAspectRatio="none"><path class="vlnka-path" d="M 0 38 C 45 8, 135 68, 180 38 C 225 8, 315 68, 360 38 C 405 8, 495 68, 540 38 C 585 8, 675 68, 720 38 C 765 8, 855 68, 900 38 C 945 8, 1035 68, 1080 38 C 1125 8, 1215 68, 1260 38 C 1305 8, 1395 68, 1440 38"/></svg>
+  </div>
+  <div class="container">
+    <div class="footer-columns">
+      <p class="footer-statement">Súkromná zbierka niekoľkých stoviek kusov modranskej majoliky. Fotografie a texty, prosíme, nepoužívajte bez súhlasu.</p>
+      <nav class="footer-nav" aria-label="Pätička">{flinks}</nav>
+      <p class="footer-note">Spoznali ste značku alebo maliara? Opravy a doplnenia radi privítame.</p>
+    </div>
+  </div>
+  <div class="rim-stripe" aria-hidden="true"><span class="rim-cobalt"></span><span class="rim-yellow"></span><span class="rim-green"></span><span class="rim-clay"></span></div>
+  <div class="copyright-band"><p>© 2026 {SITE_TITLE} · {SITE_SUB}</p></div>
 </footer>
+<script src="{rel}static/site.js" defer></script>
 </body>
 </html>
 """
 
 
-def placeholder(cls="ph"):
-    return f'<div class="{cls}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="60" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5"/></svg><span>foto pripravujeme</span></div>'
+def placeholder(p=None, scheme=None):
+    sch = scheme or (scheme_of(p) if p else "neutral")
+    return f'<div class="ph">{plate(sch, 400)}<span>foto pripravujeme</span></div>'
 
 
-def card(p, rel):
-    img = p["photos"][0] if p.get("photos") else None
-    pic = (
-        f'<img src="{rel}{e(img["thumb"])}" alt="{e(p.get("A2", ""))}" loading="lazy" width="{img["w"]}" height="{img["h"]}">'
-        if img else placeholder()
-    )
-    meta = " · ".join(x for x in [strip_code(p.get("B1")).split(" (")[0], p.get("F1")] if x)
-    return f"""<a class="card" href="{rel}kus/{e(p['slug'])}/">
-  <div class="pic">{pic}</div>
-  <div class="txt"><span class="num">{e(p['A1'])}</span><h3>{e(p.get('A2', ''))}</h3><p>{e(meta)}</p></div>
+def card(p, rel, cls="piece-card"):
+    ph = p["photos"][0] if p.get("photos") else None
+    pic = img(ph, rel, p.get("A2", "")) if ph else placeholder(p)
+    period = strip_code(p.get("B1")).split(" (")[0]
+    return f"""<a class="{cls}" href="{rel}kus/{e(p['slug'])}/">
+  <div class="piece-panel">{pic}</div>
+  <div class="piece-meta"><div class="piece-num">{e(p['A1'])}</div><div class="piece-name">{e(p.get('A2', ''))}</div><div class="piece-period">{e(period)}</div></div>
 </a>"""
 
 
@@ -144,7 +204,7 @@ def piece_page(p, data):
                 for i, ph in enumerate(photos)
             ) + "</div>"
     else:
-        gallery = f'<figure class="main">{placeholder("ph big")}</figure>'
+        gallery = f'<figure class="main">{placeholder(p)}</figure>'
 
     period = p.get("B1")
     dating = with_certainty(p.get("B2") or strip_code(period), p.get("B3"))
@@ -239,7 +299,7 @@ def piece_page(p, data):
         f'<a href="{rel}kus/{e(next_p["slug"])}/">{e(next_p["A1"])} →</a>' if next_p else "<span></span>"
     ) + "</nav>"
 
-    body = f"""<article class="piece">
+    body = f"""<section class="glaze-band piece-band"><div class="container"><article class="piece">
 <p class="crumbs"><a href="{rel}zbierka/">Zbierka</a> / {e(p['A1'])}</p>
 <div class="piece-grid">
   <div class="gallery">{gallery}</div>
@@ -253,7 +313,7 @@ def piece_page(p, data):
   </div>
 </div>
 {pager}
-</article>
+</article></div></section>
 <dialog id="lightbox"><img alt=""><button type="button" aria-label="Zavrieť">×</button></dialog>
 <script src="{rel}static/piece.js" defer></script>"""
     return page(p.get("A2") or p["A1"], body, rel, "zbierka/", p.get("N1", ""))
@@ -272,7 +332,7 @@ def gallery_page(data):
         "h": p["photos"][0]["h"] if p.get("photos") else 0,
         "obdobie": p.get("B1", ""), "obdobieL": strip_code(p.get("B1", "")),
         "dekor": p.get("F1", ""), "tvar": p.get("E2", ""), "vyrobca": p.get("B5", ""),
-        "kategoria": p.get("A3", ""), "trieda": p.get("J7", ""),
+        "kategoria": p.get("A3", ""), "trieda": p.get("J7", ""), "era": era_of(p),
         "tags": split_list(p.get("M")) + split_list(p.get("F3")),
         "x": " ".join(str(p.get(k, "")) for k in ("C3", "D1", "D2", "F4", "F5", "G2", "B2")),
     } for p in pieces]
@@ -282,12 +342,13 @@ def gallery_page(data):
     else:
         cards = ""
         empty = '<p class="empty">Zbierku práve fotografujeme a popisujeme. Prvé kusy pribudnú čoskoro.</p>'
-    body = f"""<section class="intro narrow">
-<h1>Zbierka</h1>
-<p><span id="count">{len(pieces)} {plural(len(pieces))}</span> modranskej majoliky. Filtrujte podľa obdobia, dekoru či tvaru, alebo hľadajte podľa značky, maliara či nápisu.</p>
-</section>
+    sub = (f'<span id="count">{len(pieces)} {plural(len(pieces))}</span> modranskej majoliky. '
+           'Filtrujte podľa obdobia, dekoru či tvaru, alebo hľadajte podľa značky, maliara či nápisu.')
+    eras = "".join(f'<option value="{k}">{e(n)} ({e(y)})</option>' for k, n, y, _c, _s in ERAS)
+    body = f"""<section class="glaze-band gallery-band"><div class="container">
 <form class="filters" id="filters" role="search" onsubmit="return false">
   <input type="search" id="q" placeholder="Hľadať (napr. LV, ruža, 1932)…" aria-label="Hľadať">
+  <select id="f-era" aria-label="Éra"><option value="">Éra</option>{eras}</select>
   <select id="f-obdobie" aria-label="Obdobie"><option value="">Obdobie</option></select>
   <select id="f-dekor" aria-label="Dekor"><option value="">Dekor</option></select>
   <select id="f-tvar" aria-label="Tvar"><option value="">Tvar</option></select>
@@ -296,13 +357,14 @@ def gallery_page(data):
   <button type="button" id="reset">Zrušiť</button>
   <div id="tagbar" class="tagbar" hidden></div>
 </form>
-<div class="grid" id="grid">
+<div class="gallery-grid" id="grid">
 {cards}
 </div>
 {empty}
+</div></section>
 <script id="data" type="application/json">{json.dumps(index, ensure_ascii=False).replace("</", "<\\/")}</script>
 <script src="{rel}static/gallery.js" defer></script>"""
-    return page("Zbierka", body, rel, "zbierka/")
+    return page("Zbierka", body, rel, "zbierka/", head_band=("Zbierka", sub))
 
 
 def plural(n):
@@ -312,39 +374,95 @@ def plural(n):
 def home_page(data):
     rel = ""
     pieces = data["pieces"]
-    ranked = sorted(pieces, key=lambda p: (not p.get("photos"), {"A": 0, "B": 1, "C": 2, "D": 3}.get(p.get("J7"), 4), p["A1"]))
-    featured = ranked[:6]
-    feat_html = (
-        f'<section class="featured"><h2>Vybrané kusy</h2><div class="grid">{"".join(card(p, rel) for p in featured)}</div>'
-        f'<p class="more"><a class="btn" href="zbierka/">Celá zbierka ({len(pieces)} {plural(len(pieces))}) →</a></p></section>'
-        if pieces else
-        '<section class="featured"><p class="empty">Zbierku práve fotografujeme a popisujeme. Prvé kusy pribudnú čoskoro.</p></section>'
-    )
-    periods = {}
-    for p in pieces:
-        if p.get("B1"):
-            periods[p["B1"]] = periods.get(p["B1"], 0) + 1
-    per_html = "".join(
-        f'<li><a href="zbierka/{qs("obdobie", k)}"><strong>{e(strip_code(k))}</strong><span>{v} {plural(v)}</span></a></li>'
-        for k, v in sorted(periods.items())
-    )
-    body = f"""<section class="hero">
-  <div class="hero-txt">
-    <p class="eyebrow">Modra · od roku 1883</p>
-    <h1>Biela glazúra, ručne maľovaná ruža, tulipán a klinček</h1>
-    <p>Rodinná zbierka modranskej majoliky: džbány, taniere, misy a drobné plastiky z dielne, ktorá v Modre pracuje od roku 1883. Každý kus má vlastnú stránku s fotografiami, značkou na dne, datovaním a príbehom.</p>
-    <p><a class="btn" href="zbierka/">Prezrieť zbierku</a> <a class="btn ghost" href="o-majolike/">Čo je modranská majolika</a></p>
+    order = ranked(pieces)
+    with_photo = [p for p in order if p.get("photos")]
+
+    # hero plate: best piece seen from above, else a painted plate
+    if with_photo:
+        hp = with_photo[0]
+        ph = photo_for(hp)
+        hero_img = f'<a href="kus/{e(hp["slug"])}/" class="hero-plate-link" tabindex="-1" aria-hidden="true">{img(ph, rel, hp.get("A2", ""), size="src", lazy=False)}</a><div class="hero-shade"></div>'
+    else:
+        hero_img = plate("hero", 800, centre=False, sprays=12)
+    orbit = ""
+    for i, p in enumerate(with_photo[1:7]):
+        orbit += f'<div class="orbit-piece orbit-{i + 1}">{img(photo_for(p), rel, "")}</div>'
+    if not orbit:
+        orbit = "".join(f'<div class="orbit-piece orbit-{i + 1}">{plate(s, 112, sprays=6)}</div>'
+                        for i, s in enumerate(["pestry", "modry", "habansky", "holicsky", "zeleny", "vlnka"]))
+
+    # featured
+    if pieces:
+        feat = "".join(card(p, rel) for p in order[:4])
+        featured = f"""<section id="vybrane-kusy" class="featured-band glaze-band" aria-labelledby="vybrane-heading">
+  <div class="container">
+    <div class="featured-header"><h2 id="vybrane-heading" class="section-heading">Vybrané kusy</h2>
+      <a href="zbierka/" class="featured-all-link">Pozrieť celú zbierku ({len(pieces)} {plural(len(pieces))}) →</a></div>
+    <div class="featured-grid" id="featuredGrid">{feat}</div>
   </div>
-  <div class="hero-art" aria-hidden="true">{MOTIF}</div>
+</section>"""
+    else:
+        featured = """<section id="vybrane-kusy" class="featured-band glaze-band is-empty">
+  <div class="container"><h2 class="section-heading">Vybrané kusy</h2>
+  <p class="empty">Zbierku práve fotografujeme a popisujeme. Prvé kusy pribudnú čoskoro.</p></div>
+</section>"""
+
+    # periods
+    cards = ""
+    for key, name, years, _codes, scheme in ERAS:
+        members = [p for p in order if era_of(p) == key]
+        withp = [p for p in members if p.get("photos")]
+        disc = img(photo_for(withp[0]), rel, name) if withp else plate(scheme, 374)
+        count = f'<span class="period-count">{len(members)} {plural(len(members))}</span>' if members else ""
+        cards += f"""<a href="zbierka/?era={key}" class="period-card">
+  <div class="period-disc"><div class="period-disc-rotator">{disc}</div></div>
+  <div class="period-label"><span class="period-name{" is-accent" if key == "skm" else ""}">{e(name)}</span><span class="period-years">{e(years)}</span>{count}</div>
+</a>"""
+
+    # decors
+    decors = ""
+    for val, label in DECORS:
+        members = [p for p in order if p.get("F1") == val and p.get("photos")]
+        sw = img(photo_for(members[0], ("07", "04", "01")), rel, label) if members else plate(DECOR_SCHEME[val], 165, sprays=6)
+        decors += f'<a href="zbierka/{qs("dekor", val)}" class="decor-item"><div class="decor-swatch">{sw}</div><span class="decor-name">{e(label)}</span></a>'
+
+    body = f"""<section class="hero" aria-label="Úvod">
+  <div class="hero-inner">
+    <div class="hero-stage">
+      <div class="hero-plate-frame">{hero_img}</div>
+      <div class="hero-title-wrap"><h1 class="hero-title">Modranská majolika</h1></div>
+      <div class="orbit-layer" id="orbitLayer" aria-hidden="true">{orbit}</div>
+    </div>
+    <div class="hero-copy-block">
+      <p class="hero-intro">Súkromná zbierka niekoľkých stoviek kusov<br>modranskej majoliky</p>
+      <div class="hero-actions">
+        <a href="zbierka/" class="btn btn-primary">Prezrieť zbierku</a>
+        <a href="o-majolike/" class="btn btn-outline">Čo je modranská majolika</a>
+      </div>
+    </div>
+  </div>
 </section>
-{feat_html}
-{f'<section class="periods"><h2>Podľa obdobia</h2><ul>{per_html}</ul></section>' if per_html else ''}"""
+{featured}
+<section id="cesta-casom" class="timeline-band" aria-labelledby="cesta-heading">
+  <div class="container"><h2 id="cesta-heading" class="section-heading timeline-heading">Cesta časom</h2></div>
+  <div class="timeline-strip-wrap" id="timelineStrip" tabindex="0" role="region" aria-label="Obdobia modranskej majoliky">
+    <div class="timeline-strip">{cards}</div>
+  </div>
+</section>
+<section id="podla-dekoru" class="decor-band glaze-band" aria-labelledby="dekor-heading">
+  <div class="container">
+    <h2 id="dekor-heading" class="section-heading decor-heading">Podľa dekoru</h2>
+    <div class="decor-row">{decors}</div>
+  </div>
+</section>"""
     return page("", body, rel, "")
 
 
 def text_page(title, md_path, rel, active):
     html = md_to_html(md_path.read_text(encoding="utf-8"))
-    return page(title, f'<article class="prose narrow">{html}</article>', rel, active)
+    html = re.sub(r"^<h1>.*?</h1>\n?", "", html)
+    return page(title, f'<section class="glaze-band prose-band"><div class="container"><article class="prose">{html}</article></div></section>',
+                rel, active, head_band=(title, ""))
 
 
 def md_to_html(md):
@@ -419,7 +537,7 @@ def main():
         write(out / "kus" / p["slug"] / "index.html", piece_page(p, data))
     write(out / "o-majolike" / "index.html", text_page("O modranskej majolike", ROOT / "content" / "o-majolike.md", "../", "o-majolike/"))
     write(out / "o-zbierke" / "index.html", text_page("O zbierke", ROOT / "content" / "o-zbierke.md", "../", "o-zbierke/"))
-    write(out / "404.html", page("Stránka nenájdená", '<section class="narrow prose"><h1>Stránka nenájdená</h1><p><a href="/majolika/">Späť na úvod</a></p></section>', "/majolika/"))
+    write(out / "404.html", page("Stránka nenájdená", '<section class="glaze-band prose-band"><div class="container prose"><p><a href="/majolika/">Späť na úvod</a></p></div></section>', "/majolika/", head_band=("Stránka nenájdená", "")))
     (out / ".nojekyll").write_text("")
     print(f"built {len(data['pieces'])} piece pages into {out}")
 

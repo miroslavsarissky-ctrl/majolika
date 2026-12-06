@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Fotenie majoliky · návod</title>
+<link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../static/fonts.css">
+<style>
+/* Layout: jeden stĺpec pre mobil, sekcie ako kroky práce; farby z modranskej glazúry */
+:root{
+  --bg:#f7f1e3; --surface:#fffcf4; --fg:#22201c; --muted:#5f574c; --line:#e2d8c3;
+  --cobalt:#1e3f8c; --cobalt-soft:#e6ecf7; --yellow:#e0a526; --yellow-soft:#fbf0d3;
+  --green:#3e7a45; --green-soft:#e4f1e6; --warn:#a8244a; --warn-soft:#f8e4e8;
+  --display:"Tinos", Georgia, serif;
+  --body:"Arimo", -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-bottom:48px}
+.wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:2.2rem;font-weight:700}
+h2{font-size:1.55rem;font-weight:700}
+h3{font-size:1.12rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--warn)}
+section{display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.topbar{background:#142c66;color:#f7f1e3;margin:0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding:18px max(16px, env(safe-area-inset-left, 0px))}
+.topbar a{color:#f7f1e3;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.2rem}
+.hero{display:flex;flex-direction:column;gap:14px}
+.band{height:12px;border-radius:2px;background:linear-gradient(#142c66 0 25%,#e0a526 25% 50%,#3e7a45 50% 75%,#b9947c 75%)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact b{display:block;font-family:var(--display);font-size:1.4rem}
+.fact span{font-size:.85rem;color:var(--muted)}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kit div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.95rem}
+@media (max-width:420px){.kit{grid-template-columns:1fr}}
+.tip{border-radius:12px;padding:12px 14px;background:var(--cobalt-soft)}
+.tip.warn{background:var(--warn-soft)}
+.tip.warn b{color:var(--warn)}
+.tip.key{background:var(--yellow-soft)}
+.shots{display:flex;flex-direction:column;gap:10px}
+.shot{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.shot svg{width:56px;height:56px}
+.shot .hd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:baseline}
+.num{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--cobalt)}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px}
+.pill.must{background:var(--cobalt);color:var(--surface)}
+.pill.opt{background:var(--line);color:var(--muted)}
+.shot p{font-size:.95rem;color:var(--muted);margin-top:4px}
+.shot.star{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow-soft)}
+svg .ink{stroke:var(--fg);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+svg .acc{stroke:var(--cobalt);fill:none;stroke-width:2.2;stroke-linecap:round}
+svg .fillacc{fill:var(--cobalt)}
+svg .fillyel{fill:var(--yellow)}
+.tool{background:var(--surface);border:2px solid var(--cobalt);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted);flex:1 1 140px;min-width:0}
+input[type=text],textarea{font:inherit;font-weight:400;font-size:1rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.bigno{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--cobalt);letter-spacing:.02em}
+.checks{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.checks li label{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.checks input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--cobalt)}
+.checks small{display:block;color:var(--muted);font-size:.85rem}
+button{font:inherit;font-weight:700;border-radius:12px;padding:11px 16px;border:1px solid var(--cobalt);background:var(--surface);color:var(--cobalt);cursor:pointer}
+button.primary{background:var(--warn);border-color:var(--warn);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.log{display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.log div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.status{font-size:.9rem;color:var(--green);min-height:1.2em}
+.names{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px}
+.steps li::marker{font-weight:700;color:var(--cobalt)}
+.dodo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dodo>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.dodo h3{font-size:.95rem;margin-bottom:6px}
+.dodo .yes h3{color:var(--green)} .dodo .no h3{color:var(--warn)}
+@media (max-width:520px){.dodo{grid-template-columns:1fr}}
+footer{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar"><a href="../">Modranská majolika</a></div>
+<div class="wrap" style="margin-top:28px">
+
+<header class="hero">
+  <div class="band" aria-hidden="true"></div>
+  <span class="eyebrow">Zbierka modranskej majoliky · návod</span>
+  <h1>Ako fotiť jednotlivé kusy</h1>
+  <p>Fotky sú základ celého katalógu. Podľa nich budeme kusy datovať, určovať maliarov a písať popisy na web. Najdôležitejšia je <b>fotka dna so značkou</b>: v knihách značky nie sú, takže ich budeme poznávať práve z vašich záberov.</p>
+  <div class="facts">
+    <div class="fact"><b>15–20</b><span>kusov v pilote</span></div>
+    <div class="fact"><b>5–8</b><span>záberov na kus</span></div>
+    <div class="fact"><b>~5 min</b><span>na jeden kus</span></div>
+  </div>
+  <p class="muted">Pilot je skúška. Po ňom sa spolu pozrieme na fotky, upravíme, čo treba, a potom pôjdeme na zvyšok zbierky.</p>
+</header>
+
+<section id="priprava">
+  <span class="eyebrow">Raz na začiatku</span>
+  <h2>Príprava fotokútika</h2>
+  <div class="kit">
+    <div><b>Stôl pri okne</b>, nie na priamom slnku</div>
+    <div><b>Veľký papier</b> (biely alebo svetlosivý), opretý o stenu do oblúka</div>
+    <div><b>Uterák</b> alebo deka na otáčanie kusov dnom hore</div>
+    <div><b>Pravítko</b> alebo krajčírsky meter v cm</div>
+    <div><b>Lístočky a fixka</b> na čísla kusov</div>
+    <div><b>Biely kartón</b> na prisvietenie tieňovej strany</div>
+    <div><b>Sivá karta 18 %</b> (nepovinné, ~10 €, napr. v obchode s fotopotrebami): podľa nej presne opravíme farby</div>
+  </div>
+  <h3>Svetlo</h3>
+  <ul class="plain">
+    <li>Najlepšie je denné svetlo z okna, ideálne pod mrakom alebo cez záclonu.</li>
+    <li><b>Zhasnite izbové svetlá.</b> Zmiešané svetlo robí farby žltkasté a kobalt potom nevyzerá ako kobalt.</li>
+    <li><b>Blesk vypnite.</b> Na lesklej glazúre robí bielu škvrnu.</li>
+    <li>Ak je jedna strana kusu tmavá, postavte z tej strany biely kartón ako odrazovú dosku.</li>
+    <li>Na glazúre vidíte odraz okna? Pootočte kus alebo sa posuňte, kým odlesk nie je cez maľbu.</li>
+  </ul>
+  <h3>Pozadie</h3>
+  <ul class="plain">
+    <li>Papier ohnite od steny na stôl do oblúka, aby za kusom nebola vidieť hrana.</li>
+    <li>Pri bielych kusoch použite <b>svetlosivý</b> papier, inak sa okraj glazúry stratí.</li>
+    <li>Pre všetky kusy rovnaké pozadie. Na webe to bude vyzerať ako jedna zbierka.</li>
+    <li>Pozadie za kusom potom <b>automaticky odstránime</b> a kus položíme na jednotnú krémovú plochu. Preto nemusí byť dokonalé, stačí, aby bolo čisté a jednofarebné a kus sa ho nedotýkal okrajom záberu.</li>
+  </ul>
+  <h3>Mobil</h3>
+  <ul class="plain">
+    <li>Utrite objektív (naozaj, je na ňom vždy odtlačok prsta).</li>
+    <li>Bez filtrov a bez portrétneho režimu: ten rozmazáva okraje kusu.</li>
+    <li>Nezoomujte prstami. Radšej sa priblížte, alebo prepnite na objektív 2×, ak ho mobil má.</li>
+    <li>Pred stlačením ťuknite na kus, aby naň mobil zaostril.</li>
+  </ul>
+  <div class="tip warn"><b>Bezpečnosť kusov.</b> Vždy len jeden kus na stole. Staré kusy nedvíhajte za ucho ani za držadlo, ale oboma rukami za telo. Na dno ich otáčajte nad uterákom.</div>
+</section>
+
+<section id="zabery">
+  <span class="eyebrow">Čo odfotiť</span>
+  <h2>Zábery pre každý kus</h2>
+  <p class="muted">Číslo záberu je vždy rovnaké, aj keď niektorý vynecháte. Podľa neho potom fotky pomenujeme.</p>
+  <div class="shots">
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="8" y="10" width="40" height="34" rx="4" class="ink"/><text x="28" y="34" text-anchor="middle" font-size="14" font-weight="700" class="fillacc" font-family="ui-monospace,monospace">MJ</text></svg>
+      <div><div class="hd"><span class="num">00</span><h3>Lístok s číslom</h3><span class="pill must">vždy</span></div>
+      <p>Prvá fotka každého kusu je len lístok s číslom (napr. MJ-0001), napísaný veľkým čitateľným písmom. Vďaka tomu nemusíte nič premenúvať, fotky potom roztriedime podľa týchto lístkov. Ak máte sivú kartu, položte lístok na ňu a odfoťte ich spolu, pri tom istom svetle ako kus.</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path class="ink" d="M20 12h16M22 12c0 6-8 10-8 22 0 7 5 10 14 10s14-3 14-10c0-12-8-16-8-22"/><circle cx="28" cy="32" r="5" class="acc"/></svg>
+      <div><div class="hd"><span class="num">01</span><h3>Predok</h3><span class="pill must">vždy</span></div>
+      <p>Strana s hlavným dekórom, mobil vo výške stredu kusu, kus celý v zábere s trochou miesta okolo. Toto bude hlavná fotka na webe. Pri tanieri a mise: líce zhora.</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path class="ink" d="M20 12h16M22 12c0 6-8 10-8 22 0 7 5 10 14 10s14-3 14-10c0-12-8-16-8-22"/><path class="acc" d="M12 6l6 6M12 12l6-6"/></svg>
+      <div><div class="hd"><span class="num">02</span><h3>Zadná strana</h3><span class="pill opt">ak má dekór</span></div>
+      <p>Kus otočte o pol otáčky. Pri tanieroch sa nefotí, ich zadná strana je dno (05).</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path class="ink" d="M18 14h14M20 14c0 6-6 10-6 20 0 7 4 10 11 10s11-3 11-10c0-10-6-14-6-20"/><path class="ink" d="M36 24c8 0 8 12 0 12"/></svg>
+      <div><div class="hd"><span class="num">03</span><h3>Bok s uchom</h3><span class="pill opt">džbány, hrnčeky</span></div>
+      <p>Profil kusu, ucho na boku. Ukáže tvar a ako je ucho nasadené.</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><ellipse cx="28" cy="30" rx="20" ry="12" class="ink"/><ellipse cx="28" cy="30" rx="10" ry="5" class="acc"/><path class="acc" d="M28 4v10M24 10l4 4 4-4"/></svg>
+      <div><div class="hd"><span class="num">04</span><h3>Zhora, dovnútra</h3><span class="pill opt">misy, dózy, vázy</span></div>
+      <p>Mobil priamo nad otvorom. Ukáže vnútornú glazúru a prípadný dekór vnútri.</p></div>
+    </div>
+
+    <div class="shot star">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="30" r="18" class="ink"/><circle cx="28" cy="30" r="11" class="ink"/><text x="28" y="34" text-anchor="middle" font-size="10" font-weight="700" class="fillacc" font-family="ui-monospace,monospace">SK</text><path class="acc" d="M28 2v8M24 6l4 4 4-4"/></svg>
+      <div><div class="hd"><span class="num">05</span><h3>Dno</h3><span class="pill must">vždy</span></div>
+      <p>Kus otočte dnom hore na uterák, mobil presne zhora, celé dno v zábere. Fotí sa aj vtedy, keď na dne nič nevidíte: aj „bez značky“ je dôležitá informácia.</p></div>
+    </div>
+
+    <div class="shot star">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="24" cy="24" r="13" class="ink"/><path class="ink" d="M34 34l12 12"/><text x="24" y="28" text-anchor="middle" font-size="10" font-weight="700" class="fillacc" font-family="ui-monospace,monospace">SK</text></svg>
+      <div><div class="hd"><span class="num">06</span><h3>Značka zblízka</h3><span class="pill must">ak je značka</span></div>
+      <p>Priblížte sa tak, aby značka, podpis maliara alebo číslo vzoru vyplnili väčšinu záberu a dali sa prečítať. Vyrytú značku zasvieťte zboku (pootočte kus k oknu), tieň ju zvýrazní. Nálepky a cenovky odfoťte tiež. Ak je značiek viac, urobte viac fotiek.</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="7" class="fillyel"/><circle cx="16" cy="20" r="5" class="fillacc"/><circle cx="40" cy="20" r="5" class="fillacc"/><circle cx="16" cy="38" r="5" class="fillacc"/><circle cx="40" cy="38" r="5" class="fillacc"/></svg>
+      <div><div class="hd"><span class="num">07</span><h3>Detail dekóru</h3><span class="pill opt">1–3 fotky</span></div>
+      <p>Najkrajší alebo najtypickejší motív zblízka: vtáčik, kvet, nápis, letopočet, ťahy štetca. Pomáha určiť maliara.</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path class="ink" d="M20 12h16M22 12c0 6-8 10-8 22 0 7 5 10 14 10s14-3 14-10c0-12-8-16-8-22"/><path d="M30 18l-4 7 5 4-3 8" fill="none" stroke="var(--warn)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><div class="hd"><span class="num">08</span><h3>Poškodenie</h3><span class="pill opt">ak nejaké je</span></div>
+      <p>Odštiepnutý okraj, prasklina, oter dekóru, stará oprava alebo lepenie. Každé poškodenie jedna fotka zblízka. Nič neschovávajte, pre katalóg je to rovnako dôležité ako krása.</p></div>
+    </div>
+
+    <div class="shot">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path class="ink" d="M24 10h10M25 10c0 5-6 8-6 18 0 6 4 9 10 9s10-3 10-9c0-10-6-13-6-18"/><rect x="6" y="42" width="44" height="8" rx="1" class="acc"/><path class="acc" d="M12 42v4M20 42v3M28 42v4M36 42v3M44 42v4"/></svg>
+      <div><div class="hd"><span class="num">09</span><h3>S mierkou</h3><span class="pill must">vždy</span></div>
+      <p>Ako predok (01), ale s pravítkom položeným pred kusom, rovnobežne so stolom a so stupnicou v cm smerom k mobilu. Z toho odčítame veľkosť.</p></div>
+    </div>
+
+  </div>
+  <div class="tip key"><b>Najmenej 4 fotky na kus:</b> 00 lístok, 01 predok, 05 dno, 09 s mierkou. Plus 06, ak má dno značku. Zvyšok podľa tvaru kusu.</div>
+  <div class="tip"><b>Foťte v poradí čísiel</b> (00, 01, 02 … 09) a celý kus naraz. Fotky triedime podľa času, keď vznikli: čo je po lístku MJ-0007, patrí ku kusu MJ-0007. Ak sa potrebujete ku kusu vrátiť neskôr, odfoťte znova najprv jeho lístok.</div>
+</section>
+
+<section id="harok">
+  <span class="eyebrow">Pri fotení</span>
+  <h2>Hárok pre jeden kus</h2>
+  <p class="muted">Otvorte si túto časť na mobile alebo tablete vedľa stola a odškrtávajte. Hárok si pamätá, kde ste skončili, ale len v tomto zariadení a prehliadači.</p>
+
+  <div class="tool">
+    <div class="row" style="justify-content:space-between">
+      <div><span class="eyebrow">Aktuálny kus</span><div class="bigno" id="curNo">MJ-0001</div></div>
+      <div style="flex:1 1 160px;min-width:0">
+        <div class="row" style="justify-content:space-between;font-size:.85rem"><span class="muted">Pilot</span><span id="progTxt" class="muted">0 / 20</span></div>
+        <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+      </div>
+    </div>
+
+    <ul class="checks" id="checks"></ul>
+
+    <div class="row">
+      <label class="f" for="rozmer">Rozmery v cm (ak chcete)<input type="text" id="rozmer" placeholder="napr. výška 18, priemer 12"></label>
+    </div>
+    <label class="f" for="pozn">Čo o kuse viete (odkiaľ je, od koho, príbeh)<textarea id="pozn" placeholder="napr. svadobný dar od babky, kúpené v Modre okolo 1980"></textarea></label>
+
+    <div class="row">
+      <button class="primary" id="done" type="button">Hotovo, ďalší kus</button>
+      <button id="reset" type="button">Začať číslovanie odznova</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div id="resetConfirm" class="tip warn" hidden>
+      <p>Naozaj vymazať zoznam hotových kusov a začať od MJ-0001? Fotky v mobile to neovplyvní.</p>
+      <div class="row" style="margin-top:10px"><button id="resetYes" type="button">Áno, vymazať</button><button id="resetNo" class="primary" type="button">Nie</button></div>
+    </div>
+
+    <div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Hotové kusy</h3><button id="copy" type="button">Kopírovať zoznam</button></div>
+      <div class="log" id="log"><p class="muted">Zatiaľ nič. Po prvom „Hotovo“ sa tu objaví kus aj s poznámkou.</p></div>
+      <textarea id="copyBox" hidden readonly aria-label="Zoznam na kopírovanie"></textarea>
+    </div>
+  </div>
+</section>
+
+<section id="pomenovanie">
+  <span class="eyebrow">Súbory</span>
+  <h2>Ako sa budú fotky volať</h2>
+  <p>Mobil fotky pomenuje sám (IMG_4821.jpg a podobne). <b>Nemusíte ich premenúvať.</b> Stačí, že pred každým kusom odfotíte lístok s číslom, a my ich potom pomenujeme takto:</p>
+  <div class="names">
+    <table>
+      <thead><tr><th>Súbor</th><th>Čo je na ňom</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">MJ-0001_00_cislo.jpg</td><td>lístok s číslom</td></tr>
+        <tr><td class="mono">MJ-0001_01_predok.jpg</td><td>predok</td></tr>
+        <tr><td class="mono">MJ-0001_05_dno.jpg</td><td>celé dno</td></tr>
+        <tr><td class="mono">MJ-0001_06_znacka.jpg</td><td>značka zblízka</td></tr>
+        <tr><td class="mono">MJ-0001_06_znacka-2.jpg</td><td>druhá značka (ak je)</td></tr>
+        <tr><td class="mono">MJ-0001_08_poskodenie.jpg</td><td>poškodenie</td></tr>
+        <tr><td class="mono">MJ-0001_09_mierka.jpg</td><td>s pravítkom</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Číslovanie kusov</h3>
+  <ul class="plain">
+    <li>Čísla idú po poradí: MJ-0001, MJ-0002, MJ-0003… Každé číslo len raz, aj keď sa kus neskôr predá alebo rozbije.</li>
+    <li>Lístok s číslom nechajte pri kuse aj po fotení (vložený dnu alebo priviazaný šnúrkou), aby sa dal kus neskôr nájsť.</li>
+    <li><b>Nič nelepte na maľbu ani na glazúru.</b> Ak už, tak kúsok papierovej maliarskej pásky na neglazovaný okraj dna.</li>
+    <li>Súprava (napr. servis): jedno číslo pre celý súbor a lomka pre časti, MJ-0045/01, MJ-0045/02… Lístok s číslom stačí pre každú časť zvlášť.</li>
+  </ul>
+</section>
+
+<section id="odovzdanie">
+  <span class="eyebrow">Na konci</span>
+  <h2>Ako odovzdať fotky</h2>
+  <ol class="steps">
+    <li><b>Prezrite si fotky v mobile.</b> Rozmazané alebo s odleskom cez značku hneď prefoťte, kým je kus ešte na stole.</li>
+    <li><b>Nahrajte ich do zdieľaného priečinka na Google Disku</b> „Majolika – fotky nové“, ktorý vám Miro nazdieľal:
+      <ol style="margin:8px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px">
+        <li>V mobile otvorte aplikáciu <b>Google Disk</b> (ak ju nemáte, stiahnite si ju z App Store alebo Google Play a prihláste sa).</li>
+        <li>Dole ťuknite na <b>Zdieľané</b> a otvorte priečinok <b>Majolika – fotky nové</b>.</li>
+        <li>Ťuknite na <b>+</b> → <b>Nahrať</b> → <b>Fotky a videá</b>, označte všetky fotky z fotenia a ťuknite na <b>Nahrať</b>.</li>
+        <li>Nechajte aplikáciu otvorenú a mobil na Wi-Fi, kým sa nahrávanie nedokončí. Pri 100 fotkách to môže trvať niekoľko minút.</li>
+      </ol>
+      Google Disk fotky nezmenšuje. Nič nepremenúvajte a fotky nedávajte do podpriečinkov, stačí ich nahrať všetky naraz.</li>
+    <li><b>Nie cez WhatsApp ani Messenger.</b> Tie fotky zmenšia a drobná značka na dne sa potom nedá prečítať.</li>
+    <li><b>Pošlite aj zoznam hotových kusov.</b> V hárku vyššie ťuknite na „Kopírovať zoznam“ a vložte ho do správy Mirovi. Sú v ňom čísla, rozmery a vaše poznámky.</li>
+    <li><b>Dajte Mirovi vedieť</b>, že ste nahrali novú dávku. Fotky potom roztriedime, upravíme (pozadie, farby, jas) a kusy pribudnú na webe.</li>
+    <li>Fotky z mobilu zatiaľ nemažte, kým nepotvrdíme, že všetko prišlo celé.</li>
+  </ol>
+</section>
+
+<section id="chyby">
+  <span class="eyebrow">Rýchla kontrola</span>
+  <h2>Dobrá fotka a zlá fotka</h2>
+  <div class="dodo">
+    <div class="yes"><h3>Takto áno</h3><ul class="plain">
+      <li>celý kus v zábere, okolo trochu miesta</li>
+      <li>ostré, značka sa dá prečítať</li>
+      <li>denné svetlo, farby ako naživo</li>
+      <li>čisté jednofarebné pozadie</li>
+      <li>dno fotené kolmo zhora</li>
+    </ul></div>
+    <div class="no"><h3>Takto nie</h3><ul class="plain">
+      <li>blesk a biela škvrna na glazúre</li>
+      <li>žlté izbové svetlo</li>
+      <li>obrúsok, kvety či iné veci okolo</li>
+      <li>odrezané ucho alebo okraj</li>
+      <li>filter, portrétny režim, zoom prstami</li>
+    </ul></div>
+  </div>
+  <div class="tip">Po prvých 3–4 kusoch pošlite fotky Mirovi na kontrolu. Ak niečo treba zmeniť, je lepšie to vedieť hneď, nie po dvadsiatich kusoch.</div>
+</section>
+
+<footer>Návod k foteniu zbierky. Čísla kusov a zábery zodpovedajú katalógu zbierky.</footer>
+</div>
+
+<script>
+(function(){
+  const PILOT = 20;
+  const ITEMS = [
+    ["00","Lístok s číslom","prvá fotka kusu"],
+    ["01","Predok","hlavný dekór, celý kus"],
+    ["02","Zadná strana","ak má dekór"],
+    ["03","Bok s uchom","džbány, hrnčeky"],
+    ["04","Zhora, dovnútra","misy, dózy, vázy"],
+    ["05","Dno","vždy, aj bez značky"],
+    ["06","Značka zblízka","ak je na dne značka, podpis, nálepka"],
+    ["07","Detail dekóru","1–3 fotky"],
+    ["08","Poškodenie","ak nejaké je"],
+    ["09","S mierkou","pravítko pred kusom"]
+  ];
+  const KEY = "majolika-fotenie-v1";
+  let st = {n:1, checks:{}, log:[], rozmer:"", pozn:""};
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.n === "number") st = Object.assign(st, s); } catch(e){}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
+  const fmt = n => "MJ-" + String(n).padStart(4,"0");
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  function render(){
+    $("curNo").textContent = fmt(st.n);
+    $("checks").innerHTML = ITEMS.map(([k,t,s]) =>
+      `<li><label><input type="checkbox" id="c${k}" data-k="${k}" ${st.checks[k]?"checked":""}><span><span class="num">${k}</span> ${t}<small>${s}</small></span></label></li>`).join("");
+    $("rozmer").value = st.rozmer || "";
+    $("pozn").value = st.pozn || "";
+    const done = st.log.length;
+    $("progTxt").textContent = done + " / " + PILOT;
+    $("progBar").style.width = Math.min(100, done/PILOT*100) + "%";
+    $("log").innerHTML = done ? st.log.slice().reverse().map(e =>
+      `<div><span class="num">${esc(e.no)}</span><span>${esc(e.shots)}${e.rozmer?" · "+esc(e.rozmer):""}${e.pozn?"<br><span class='muted'>"+esc(e.pozn)+"</span>":""}</span></div>`).join("")
+      : '<p class="muted">Zatiaľ nič. Po prvom „Hotovo“ sa tu objaví kus aj s poznámkou.</p>';
+  }
+  $("checks").addEventListener("change", e => { const k = e.target.dataset.k; if(!k) return; st.checks[k] = e.target.checked; save(); });
+  $("rozmer").addEventListener("input", e => { st.rozmer = e.target.value; save(); });
+  $("pozn").addEventListener("input", e => { st.pozn = e.target.value; save(); });
+
+  $("done").addEventListener("click", () => {
+    const missing = ["00","01","05","09"].filter(k => !st.checks[k]);
+    const shots = ITEMS.filter(([k]) => st.checks[k]).map(([k]) => k).join(", ") || "bez záberov";
+    st.log.push({no: fmt(st.n), shots: "zábery " + shots, rozmer: st.rozmer.trim(), pozn: st.pozn.trim()});
+    const prev = fmt(st.n);
+    st.n += 1; st.checks = {}; st.rozmer = ""; st.pozn = "";
+    save(); render();
+    $("status").textContent = missing.length
+      ? prev + " uložený. Chýbal záber " + missing.join(", ") + ", ak sa dá, doplňte ho."
+      : prev + " je hotový. Napíšte na lístok " + fmt(st.n) + ".";
+  });
+
+  $("reset").addEventListener("click", () => { $("resetConfirm").hidden = false; });
+  $("resetNo").addEventListener("click", () => { $("resetConfirm").hidden = true; });
+  $("resetYes").addEventListener("click", () => {
+    st = {n:1, checks:{}, log:[], rozmer:"", pozn:""}; save(); render();
+    $("resetConfirm").hidden = true; $("status").textContent = "Začíname znova od MJ-0001.";
+  });
+
+  $("copy").addEventListener("click", () => {
+    const txt = "Fotenie majoliky – hotové kusy\n" + st.log.map(e =>
+      e.no + " | " + e.shots + (e.rozmer?" | "+e.rozmer:"") + (e.pozn?" | "+e.pozn:"")).join("\n");
+    const box = $("copyBox");
+    const fallback = () => { box.value = txt; box.hidden = false; box.select(); $("status").textContent = "Označte text v poli nižšie a skopírujte ho."; };
+    try {
+      navigator.clipboard.writeText(txt).then(() => { $("status").textContent = "Zoznam je skopírovaný. Vložte ho do správy."; }, fallback);
+    } catch(e){ fallback(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

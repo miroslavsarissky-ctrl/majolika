@@ -528,6 +528,8 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "static", out / "static")
+    if (ROOT / "pages").exists():  # standalone pages, e.g. the photo guide at /fotenie/
+        shutil.copytree(ROOT / "pages", out, dirs_exist_ok=True)
     if (ROOT / "photos").exists():
         shutil.copytree(ROOT / "photos", out / "photos")
 

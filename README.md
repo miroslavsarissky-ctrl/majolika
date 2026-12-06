@@ -20,6 +20,10 @@ python -m http.server -d _site 8000   # preview at http://localhost:8000
 
 Photo file names follow the catalogue standard: `MJ-0001_01.jpg` (front), `_02` back, `_03` side, `_04` top, `_05` bottom, `_06` mark (`_06-2` for a second mark), `_07` decor detail, `_08` damage, `_09` with scale. Anything after a second underscore is ignored (`MJ-0001_05_dno.jpg`).
 
+## Photo processing
+
+`tools/process_photos.py RAW OUT` prepares raw photos (already named `MJ-0001_01.jpg`…): white balance from the neutral background, gentle levels, and for shots 01–04 a background cut-out (BiRefNet via rembg, free, local) centred on the site's glaze colour with a soft shadow. Originals are never changed. Needs `pip install "rembg[cpu]" pillow pillow-heif numpy`.
+
 ## Pages
 
 - `/` úvod, `/zbierka/` gallery with filters (period, decor, shape, maker, category, tag, full-text search; filters are kept in the URL so they can be shared), `/kus/MJ-0001/` piece pages, `/o-majolike/` and `/o-zbierke/` text pages (edit in `content/`).
